@@ -1,4 +1,4 @@
-# Google Flow MCP（Antigravity / Windows 中文整理版）
+# Google Flow MCP（Windows / macOS 双平台中文整理版）
 
 本地运行的 **Google Flow**（`flow.google.com`）MCP 服务器与可视化控制面板（Flow Studio）。
 
@@ -13,7 +13,7 @@ Antigravity / Claude / Codex ──stdio──> flow-mcp ──Chrome DevTools P
 ## 核心特性
 
 - **零额外 API 费用**：直接复用 Google Flow 网页端自有积分，图片生成与素材重下均为 0 积分。
-- **开箱即用 Windows + Antigravity**：内置 PowerShell 一键安装与配置写入脚本，自动生成并合并 `mcp_config.json`。
+- **Windows & macOS 双平台均已跑通**：Windows 内置 PowerShell 一键安装与 Antigravity 自动配置脚本；macOS 同样完整兼容并已验证可用（自带 `Flow Studio.command` 双击启动与原生废纸篓支持）。
 - **23 个完整 MCP 工具**：覆盖文生图、批量生图、文/图生视频、首尾帧过渡、视频延长、视频二次编辑、角色复用、离线配音、自动字幕、多镜头剪辑合成。
 - **自带本地控制面板（Flow Studio）**：支持脱离 AI 助手直接通过 `http://127.0.0.1:8787` 可视化操作；与 MCP 客户端共用同一队列和 Chrome 会话。
 - **内置积分与安全保护**：每次生成前读取 Flow 实际报价，超过 `max_credits`（默认 25）自动跳过；支持长任务自动转异步 `task_id`，避免客户端 60 秒超时重复扣费。
@@ -24,23 +24,25 @@ Antigravity / Claude / Codex ──stdio──> flow-mcp ──Chrome DevTools P
 
 | 依赖 | 说明 |
 |---|---|
-| **Windows 10/11 或 macOS** | 已在 Windows + Antigravity 环境实测跑通 |
+| **Windows 10/11 或 macOS** | Windows 与 macOS 双平台均已实测跑通，完整支持 Antigravity / Claude / Codex 等客户端 |
 | **Node.js 22+** | 执行 `node --version` 确认版本 |
 | **Google Chrome** | 近期稳定版即可 |
 | **Google 账号** | 免费账号每日 50 积分；Google AI 付费订阅可获得更多积分并解锁 1080p 下载与 Extend 延长功能 |
 | **FFmpeg** *（可选）* | 仅在使用视频拼接、配音混音、烧录字幕时需要。Windows：`winget install Gyan.FFmpeg`；macOS：`brew install ffmpeg` |
 | **Google AI Studio Key** *（可选）* | 仅在使用 Gemini 在线配音时需要（默认使用本地免费离线的 Kokoro 语音） |
-| **whisper.cpp** *（可选）* | 仅在本地语音转录与烧录字幕时需要，需将 `whisper-cli.exe` 加入 `PATH` |
+| **whisper.cpp** *（可选）* | 仅在本地语音转录与烧录字幕时需要。macOS：`brew install whisper-cpp`；Windows：下载 `whisper-cli.exe` 加入 `PATH` |
 
 > **注意**：生成期间电脑需保持亮屏且不可休眠（Chrome 窗口处于真实驱动状态）。
 
 ---
 
-## 快速开始（Windows + Antigravity 推荐）
+## 快速开始
 
-> **路径提示**：Windows 下请避免将本仓库放在 **OneDrive 同步目录**（例如开启了 OneDrive 备份的桌面或文档文件夹），以免文件处于“仅联机”状态导致读写异常。建议放在如 `D:\Tools\google-flow-mcp` 或 `C:\Users\<你的用户名>\google-flow-mcp`。
+### Windows（Antigravity 一键安装）
 
-### 1. 克隆并一键构建 + 接入 Antigravity
+> **路径提示**：Windows 下请避免将本仓库放在 **OneDrive 同步目录**（例如开启了 OneDrive 备份的桌面或文档文件夹），以免文件处于“仅联机”状态导致读写异常。建议放在如 `D:\Tools\google-flow-mcp-windows` 或 `C:\Users\<你的用户名>\google-flow-mcp-windows`。
+
+#### 1. 克隆并一键构建 + 接入 Antigravity
 
 ```powershell
 git clone https://github.com/Haowen-How/google-flow-mcp-windows.git
@@ -53,20 +55,43 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-antigravity.ps1
 2. 执行 `npm install` 和 `npm run build`；
 3. 自动将当前目录的 `dist\index.js` 写入 `%USERPROFILE%\.gemini\config\mcp_config.json` 的 `mcpServers.flow` 节点（完整保留你原有的其他 MCP 服务器配置）。
 
-### 2. 首次登录 Google Flow
+#### 2. 首次登录 Google Flow
 
 ```powershell
 npm run login
 ```
 
-执行后会弹出一个独立的 Chrome 窗口（配置保存在 `~/.flow-mcp/chrome-profile`，与你日常浏览器完全隔离）：
+---
+
+### macOS（已验证跑通）
+
+> **路径提示**：macOS 下请**不要**将本仓库放在 `~/Desktop`、`~/Documents` 或 `~/Downloads` 等系统受保护目录，否则客户端拉起服务时可能触发 `EPERM` 权限拒绝。建议直接克隆到用户主目录 `~/google-flow-mcp-windows`。
+
+#### 1. 克隆、构建并登录
+
+```bash
+cd ~
+git clone https://github.com/Haowen-How/google-flow-mcp-windows.git
+cd google-flow-mcp-windows
+npm install
+npm run build
+npm run login
+```
+
+#### 2. 写入 MCP 配置
+
+将 `~/google-flow-mcp-windows/dist/index.js`（填写完整绝对路径，如 `/Users/<你的用户名>/google-flow-mcp-windows/dist/index.js`）添加到下方对应的客户端配置中即可。
+
+---
+
+### 首次登录与验证（Windows / macOS 通用）
+
+执行 `npm run login` 后会弹出一个独立的 Chrome 窗口（配置保存在 `~/.flow-mcp/chrome-profile`，与你日常浏览器完全隔离）：
 1. 手动登录你的 Google 账号；
 2. 打开或新建一个 Google Flow 项目；
 3. **保持该 Chrome 窗口打开不要关闭**。
 
-### 3. 验证连接
-
-完全重启 Antigravity，在对话框中直接发送：
+随后完全重启 Antigravity（或其他 MCP 客户端），在对话框中直接发送：
 
 > 「检查一下我的 Flow 状态」
 
@@ -76,26 +101,18 @@ npm run login
 
 ## 手动安装与多客户端接入
 
-如果不使用一键脚本，可以先手动构建：
-
-```bash
-npm install
-npm run build
-npm run login
-```
-
-再按所用客户端添加配置（Windows JSON 中路径反斜杠需双写，如 `C:\\Users\\you\\google-flow-mcp\\dist\\index.js`）：
+如果不使用一键脚本，按所用客户端添加配置即可（Windows JSON 中路径反斜杠需双写，如 `C:\\Users\\you\\google-flow-mcp-windows\\dist\\index.js`；macOS 填 `/Users/you/google-flow-mcp-windows/dist/index.js`）：
 
 ### Antigravity
 
-打开 `%USERPROFILE%\.gemini\config\mcp_config.json`（macOS 位于 `~/.gemini/antigravity/mcp_config.json` 或在面板 `...` → **Manage MCP Servers** → **View raw config** 中打开），添加 `flow` 项：
+打开配置文件（Windows：`%USERPROFILE%\.gemini\config\mcp_config.json`；macOS：`~/.gemini/antigravity/mcp_config.json`，也可在面板 `...` → **Manage MCP Servers** → **View raw config** 中打开），添加 `flow` 项：
 
 ```json
 {
   "mcpServers": {
     "flow": {
       "command": "node",
-      "args": ["C:\\path\\to\\google-flow-mcp\\dist\\index.js"]
+      "args": ["/absolute/path/to/google-flow-mcp-windows/dist/index.js"]
     }
   }
 }
@@ -104,7 +121,7 @@ npm run login
 ### Claude Code
 
 ```bash
-claude mcp add --scope user flow -- node /absolute/path/to/google-flow-mcp/dist/index.js
+claude mcp add --scope user flow -- node /absolute/path/to/google-flow-mcp-windows/dist/index.js
 ```
 
 ### Claude Desktop
@@ -118,7 +135,7 @@ claude mcp add --scope user flow -- node /absolute/path/to/google-flow-mcp/dist/
 ```toml
 [mcp_servers.flow]
 command = "node"
-args = ["/absolute/path/to/google-flow-mcp/dist/index.js"]
+args = ["/absolute/path/to/google-flow-mcp-windows/dist/index.js"]
 ```
 
 ---
